@@ -1,8 +1,8 @@
-# Design and evaluation of a cocoa dryer for rural post-harvest applications
+# Indirectly heated charcoal-fired cocoa dryer for off-grid rural areas
 
-A charcoal/wood-fired cabinet dryer for cocoa beans, with indirect heating and solar-powered fans, designed for smallholder farmers in off-grid areas of Cameroon. The project covers the whole engineering chain: functional analysis, thermal sizing, SolidWorks design, ANSYS Fluent simulation, fabrication of a full-scale prototype from locally available steel, and a first thermal test.
+A cabinet dryer for cocoa beans in which burning charcoal heats the drying air through a three-tube air-to-air heat exchanger, so the beans never meet the smoke, and three 24 V DC fans force the air through five stainless-steel trays. It is sized for a 100 kg batch and built from locally available steel. The work covers the design calculations, SolidWorks design, ANSYS Fluent simulation, fabrication of a full-scale prototype, and a preliminary no-load thermal trial.
 
-Master of Engineering thesis in Electromechanical Engineering, Institut Universitaire de la Côte (IUC), Douala, 2024–2025. Supervisor: Dr. Jean Blaise Teguia. Presented at JERSIC 2025, where it received a Regional Innovation Award. A journal article based on this work is under review.
+This began as my Master of Engineering thesis in Electromechanical Engineering at the Institut Universitaire de la Côte (IUC), Douala (2024–2025, supervisor Dr. Jean Blaise Teguia). It was presented at JERSIC 2025, where it received a Regional Innovation Award. A journal article with Dr. Brice Arthur Azangue and Dr. Jean Blaise Teguia is under review. The numbers below follow the article, which revises the thesis calculations.
 
 <p align="center">
   <img src="images/cad/dryer_isometric.jpg" width="38%">
@@ -11,47 +11,49 @@ Master of Engineering thesis in Electromechanical Engineering, Institut Universi
 
 ## The problem
 
-Fermented cocoa beans have to go from about 55–60 % moisture down to 7.5 % or less (ISO 2451) before they can be stored and exported. Most small producers still dry on mats in the sun, which takes 7 to 22 days, depends on the weather, and invites mould and ochratoxin A. Solar and electric dryers solve part of this but need PV infrastructure or grid power that many villages don't have. The goal here was a dryer that runs on charcoal or wood, keeps smoke away from the beans, and can be built and repaired in a local workshop.
+Fermented cocoa beans hold 55–60 % water and must be dried below 8 % for safe storage and trade (ISO 2451:2017). Smallholders in Cameroon mostly dry in the sun, which takes one to several weeks and stops when it rains, or in firewood ovens, where smoke carries polycyclic aromatic hydrocarbons (PAHs) into the beans. Solar dryers avoid smoke but depend on irradiance. The aim here was a compact dryer that burns charcoal, keeps the flue gas away from the beans, and can be built and repaired in a local workshop.
 
-## Design
+## How it works
 
-| Item | Choice |
+| Part | Design |
 |---|---|
-| Capacity | 100 kg of wet beans per batch, 5 stainless-steel perforated trays (600 × 750 mm) |
-| Overall size | 1200 × 1400 × 500 mm (L × H × W), on four wheels |
-| Combustion chamber | 450 mm wide section, galvanised steel, separated from the food chamber; hot gas passes through a tube heat exchanger (tube wall up to about 190 °C) |
-| Drying chamber | 750 mm wide section, target air temperature 40–60 °C |
-| Walls | stainless steel inner liner / 40 mm glass wool (λ ≈ 0.04 W/m·K) / painted mild steel shell |
-| Airflow | three 24 V DC fans driven by a 24 W solar panel, plus chimney draft |
-| Monitoring | thermo-hygrometer in the chamber |
-
-The requirements were derived with a horn-beast diagram, an octopus diagram (11 constraint functions: food safety, operator safety, cost, corrosion, maintainability...) and a FAST diagram. They are in [`images/design_analysis`](images/design_analysis).
+| Cabinet | 1200 × 1400 × 500 mm, on four wheels, one operator |
+| Combustion compartment | 450 mm section, galvanised steel, charcoal in a perforated basket |
+| Heat exchanger | three stainless-steel tubes, D = 0.10 m, over the fuel bed; ambient air flows inside, flue gas outside |
+| Drying chamber | 750 mm section, five perforated stainless-steel trays, inlet air target 50 °C |
+| Walls | stainless liner / 40 mm glass wool / painted mild-steel shell |
+| Ventilation | three 24 V, 4.8 W brushless fans at the exhaust; 24 Wp PV module specified |
 
 <p align="center">
   <img src="images/cad/dryer_front_section.jpg" width="40%">
   <img src="images/cad/combustion_unit_2.jpg" width="40%">
 </p>
 
-## Thermal sizing
+## Design calculations
 
-[`analysis/energy_balance.py`](analysis/energy_balance.py) reproduces the analytical sizing of the thesis for one batch (55 % → 7 % moisture, chamber at 60 °C, 30 °C ambient, 48 h):
+[`analysis/dryer_design.py`](analysis/dryer_design.py) reproduces every analytical estimate of the article: mass and energy balances, psychrometric airflow, Ergun bed losses, the fan–system operating point, combustion and natural draft, ε–NTU exchanger rating with the Gnielinski correlation, rail stress and PV sizing. These are sizing results for the design point, not measured performance.
 
-| Quantity | Value |
+| Quantity | Estimate |
 |---|---|
-| Water to remove | 48 kg |
-| Evaporation energy | 108.3 MJ |
-| Sensible heat of the beans | 5.1 MJ |
-| Conduction loss through the walls | 27.6 MJ |
-| Total heat demand | 141 MJ |
-| Charcoal per batch (30 MJ/kg, 35 % overall efficiency assumed) | 13.4 kg |
+| Water to remove, 60 % → 7 % w.b. | 57.0 kg (1.19 kg/h over 48 h) |
+| Air needed (50 °C in, 70 % RH out) | 0.059 kg/s, about 200 m³/h |
+| Heat delivered to the air | 1.24 kW, 214 MJ per batch |
+| Charcoal per batch, exchanger efficiency 0.6–0.4 | 12–19 kg |
+| Fan operating point: empty / parallel trays / trays in series | 183 / 184 / 109 m³/h |
+| Air leaving the present exchanger (0.40 m tubes) | 36–40 °C |
+| Tube length needed for 50 °C | 0.8–1.4 m |
+| Fan running time from the 24 Wp module | 5.6 h/day |
+
+Two findings drive the next design iteration. The exchanger surface, not the fire, limits the air temperature: with an in-tube coefficient of only about 10 W/(m²·K), the present tubes cannot reach 50 °C even if the whole wall sat at the 190 °C CFD maximum. And the small fans lose 45 % of their flow if the air has to cross all five bean beds in series, so the trays should be fed in parallel from a plenum.
 
 ```
-python analysis/energy_balance.py
+pip install numpy scipy matplotlib
+python analysis/dryer_design.py
 ```
 
-## CFD simulation (ANSYS Fluent)
+## CFD (ANSYS Fluent)
 
-Pressure-based solver with gravity, Boussinesq buoyancy, realizable k–ε turbulence and coupled wall heat transfer. The chamber air stays in the 40–65 °C band while the heat-exchanger tube reaches about 190 °C, which confirms that the indirect heating keeps the beans away from the hot surfaces. The simulation also shows vertical stratification (top of the chamber hotter than the bottom) and corner dead zones, which point to baffles or a mixing plenum as the next design change.
+Pressure-based solver with gravity, realizable k–ε turbulence, radiation and conjugate solid regions. The chamber air lies mostly between 45 and 65 °C while the exchanger tubes reach about 190 °C. The upper chamber (60–65 °C) runs about 10 K warmer than the lower part (45–55 °C), a buoyancy-driven stratification that would make the top trays dry faster. Because the Boussinesq approximation is stretched over this temperature range, the fields are treated as qualitative.
 
 <p align="center">
   <img src="images/cfd/chamber_temperature_27-65C.jpg" width="40%">
@@ -60,7 +62,7 @@ Pressure-based solver with gravity, Boussinesq buoyancy, realizable k–ε turbu
 
 ## Prototype
 
-Built at the IUC FabLab: cutting, bending, MIG/TIG welding of the frame, galvanised combustion chamber with grate and ash door, insulated stainless chamber, removable perforated trays, gasketed doors.
+Built at the IUC FabLab: cutting, folding, GMAW/TIG welding, galvanised combustion compartment, insulated stainless chamber, removable perforated trays and gasketed doors.
 
 <p align="center">
   <img src="images/fabrication/frame_welding.jpg" width="20%">
@@ -69,28 +71,35 @@ Built at the IUC FabLab: cutting, bending, MIG/TIG welding of the frame, galvani
   <img src="images/fabrication/chamber_finishing.jpg" width="24%">
 </p>
 
-## First test
+## Preliminary no-load trial
 
-A six-hour run without beans, with the chamber temperature logged every 30 minutes and charcoal added three times. The chamber went from 29 °C to 40 °C in the first 30 minutes and peaked at 45 °C after 90 minutes. Between recharges the temperature drifted back toward ambient, so a steady 45–55 °C will need either more regular firing or a simple damper control.
+One temperature point in the chamber, read every 30 min, with charcoal added at 60, 150 and 240 min. The chamber went from 29 °C to 40 °C in 30 minutes (21.9 K/h). Between 30 and 210 min it averaged 41.4 °C, with a standard deviation of 2.3 °C. Readings after 210 min are excluded because the field log and the plotted record disagree there; all twelve readings are in [`data/no_load_trial.csv`](data/no_load_trial.csv).
 
-## Status and next steps
+<p align="center"><img src="images/no_load_trial.png" width="75%"></p>
 
-- Drying trials with 100 kg of fermented beans: moisture curve, fuel use, and quality checks (cut test, pH, free fatty acids, OTA) against open-sun drying.
-- Baffles or a diffuser to reduce stratification, and thicker insulation to slow heat loss between recharges.
-- A thermocouple-driven air damper with a small microcontroller, to hold the chamber temperature without constant operator attention.
+This shows the prototype can hold the chamber above ambient. It does not yet show drying performance. Charcoal mass, airflow, inlet temperature and humidity were not measured in this run.
+
+## Next steps
+
+- Repeated 8 h no-load runs with thermocouples before and after each tray, inlet/outlet humidity, an anemometer, pressure taps, weighed charcoal and a cool-down test.
+- Measured fan curve and per-tray flow, plus a smoke and CO leak test of the exchanger.
+- Exchanger tubes extended toward 0.8–1.4 m with an inlet plenum, then re-run in CFD with an ideal-gas density law and porous bean beds.
+- Loaded trials at 25, 50 and 100 kg against a sun-dried control: moisture per tray versus time, specific energy consumption, pH, acidity, cut test and smoky odour.
 
 ## Repository contents
 
 ```
-docs/            full thesis (PDF)
-analysis/        energy balance and drying-time calculation (Python)
+analysis/
+  dryer_design.py          design calculations of the article
+  plot_no_load_trial.py    trial statistics and figure
+data/no_load_trial.csv     complete raw log of the no-load trial
+docs/                      Master's thesis (PDF, 2025)
 images/
-  cad/             SolidWorks models of the dryer and combustion unit
-  cfd/             ANSYS Fluent temperature fields
-  fabrication/     photos of the prototype build
-  design_analysis/ functional analysis and methodology diagrams
+  cad/  cfd/  fabrication/  design_analysis/
 ```
+
+The thesis is the original 2025 document. Some of its calculations were later corrected in the article: the water load uses the dry-matter balance (57 kg instead of 48 kg), and the thesis statements on drying time and thermal efficiency are not supported by a loaded trial.
 
 ## Author
 
-Manuel Songfack Dongmo, now in the Erasmus Mundus E-PiCo+ master (Electric Vehicle Propulsion and Control).
+Manuel Songfack Dongmo, now in the Erasmus Mundus E-PiCo+ master (Electric Vehicle Propulsion and Control), École Centrale de Nantes.
